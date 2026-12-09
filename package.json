@@ -1,6 +1,6 @@
 {
   "name": "easy-folders-desktop",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "desktopName": "easy-folders-desktop.desktop",
   "description": "Standalone desktop app wrapping Google Gemini with Easy Folders organization, Prompt Manager, Notebooks integration, and Pro Cloud Sync.",
   "author": "Joseph Cavallaro Jr. <petrafan007@gmail.com>",
@@ -13,6 +13,7 @@
   "main": "src/main/index.js",
   "scripts": {
     "start": "electron .",
+    "test": "node --test test/*.test.js",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "dist:linux": "electron-builder --linux AppImage",

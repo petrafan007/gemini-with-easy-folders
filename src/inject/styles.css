@@ -1,0 +1,2744 @@
+/* Easy Folders for Gemini - Integrated Styles */
+
+/* Hide all browser resize handles to prevent visual clutter */
+*::-webkit-resizer {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: none !important;
+}
+
+
+
+/* Main container for the Easy Folders panel */
+.easy-folders-container {
+  background: transparent;
+  /* Blends with Gemini's background */
+  border-radius: 4px;
+  margin: 0;
+  box-shadow: none;
+  color: var(--text-primary, #e3e3e3);
+  /* Primary text color, with fallback for consistency */
+  font-family: 'Google Sans', -apple-system, BlinkMacMacFont, 'Segoe UI', Roboto, sans-serif;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  overflow: hidden;
+  /* Important for resize functionality */
+  min-height: 150px;
+  max-height: 1200px;
+  /* Doubled max height for more flexibility */
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  position: relative;
+  /* `resize: vertical` is applied to the wrapper element in content.js,
+     this element should NOT have direct resize */
+  resize: none !important;
+  /* Completely disable resize on this element */
+  max-width: 370px !important;
+  overflow-x: hidden !important;
+}
+
+/* Force hide any resize handles specifically for this container */
+.easy-folders-container::-webkit-resizer {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.folders-header {
+  padding: 6px 8px 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+/* Header image sizing */
+.folders-header img {
+  max-height: 37px;
+  max-width: 125px;
+  height: auto;
+  width: auto;
+  object-fit: contain;
+}
+
+.folders-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+#easy-folders-theme-btn-slot {
+  display: flex;
+  align-items: center;
+}
+
+.header-icon-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary, #aaa);
+  cursor: pointer;
+  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.header-icon-btn:hover {
+  background: var(--background-secondary, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary, #fff);
+  transform: scale(1.05);
+}
+
+.folders-title {
+  font-weight: 500;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff !important;
+  /* Force white color for "Folders" text */
+}
+
+.folders-search {
+  padding: 0 8px 6px 8px;
+  display: flex;
+  justify-content: center;
+}
+
+#folders-search {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  background: var(--background-secondary, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, #e3e3e3);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.15));
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+#folders-search:focus {
+  border-color: var(--accent-color, #4285f4);
+  background: var(--background-secondary, rgba(255, 255, 255, 0.12));
+  color: var(--text-primary, #e3e3e3);
+}
+
+#folders-search::placeholder {
+  color: var(--text-secondary, #aaa);
+}
+
+.folders-list {
+  padding: 0 8px;
+  overflow-y: auto;
+  flex: 1;
+  /* Allows the list to take up available height */
+  min-height: 0;
+  /* Ensures it can shrink if container shrinks */
+  height: 100%;
+  /* Important for scrollable area */
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+}
+
+.folders-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.folders-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.folders-list::-webkit-scrollbar-thumb {
+  background: var(--border-color, rgba(255, 255, 255, 0.2));
+  border-radius: 2px;
+}
+
+.folder-item {
+  margin: 4px 0;
+  border-radius: 6px;
+  padding: 10px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+  position: relative;
+  /* For drop zone indicators */
+  -webkit-user-select: none;
+  /* Safari support */
+  user-select: none;
+  /* Prevent text selection during drag */
+  width: calc(100% - 8px) !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+/* Hover effect for folder items */
+.folder-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Drag over style for moving conversations INTO a folder */
+.folder-item.drag-over {
+  border-color: var(--accent-color, #4285f4) !important;
+  background: rgba(66, 133, 244, 0.1) !important;
+  transform: scale(1.02);
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.2) !important;
+}
+
+/* Style for the item currently being dragged */
+.folder-item.dragging {
+  opacity: 0.5 !important;
+  transform: scale(0.95) !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+  z-index: 1000 !important;
+  pointer-events: none !important;
+  /* Allow events to pass through to elements underneath */
+}
+
+/* Folder reordering drop zones */
+.folder-item.drop-above,
+.folder-item.drop-below {
+  position: relative;
+}
+
+.folder-item.drop-above::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  /* Slightly overlaps the folder item */
+  left: -4px;
+  right: -4px;
+  height: 6px;
+  background: linear-gradient(90deg, var(--accent-color, #4285f4), #34a853);
+  border-radius: 3px;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(66, 133, 244, 0.4);
+  animation: fadeInBorder 0.2s ease-out forwards;
+}
+
+.folder-item.drop-below::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  /* Slightly overlaps the folder item */
+  left: -4px;
+  right: -4px;
+  height: 6px;
+  background: linear-gradient(90deg, #34a853, var(--accent-color, #4285f4));
+  border-radius: 3px;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(66, 133, 244, 0.4);
+  animation: fadeInBorder 0.2s ease-out forwards;
+}
+
+@keyframes fadeInBorder {
+  from {
+    opacity: 0;
+    transform: scaleX(0.5);
+  }
+
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+
+.folder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+  cursor: default;
+  border-radius: 4px;
+  padding: 2px 0;
+  transition: background-color 0.2s ease;
+}
+
+.folder-header:hover .folder-name {
+  font-weight: 600;
+  /* Only change font weight on hover, preserve folder colors */
+}
+
+.folder-name-section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  /* Allow this section to grow and take available space */
+  min-width: 0;
+  /* Allow text to truncate if needed */
+}
+
+.folder-name {
+  font-weight: 500;
+  font-size: 14px;
+  color: #202124 !important;
+  /* Black text for light mode readability */
+}
+
+.folder-count {
+  background: #000000 !important;
+  color: #ffffff !important;
+  padding: 1px 4px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  min-width: 18px;
+  text-align: center;
+  font-weight: 700 !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+.folder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  opacity: 0.9;
+  transition: opacity 0.2s;
+  max-width: 60px; /* 2 buttons per row: 2 × (26px btn + 2px gap) */
+  justify-content: flex-end;
+}
+
+.folder-meta-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.folder-item:hover .folder-actions {
+  opacity: 1;
+}
+
+/* FOLDER ACTION BUTTONS - MATCH CONVERSATION BUTTONS */
+.edit-folder-btn,
+.delete-folder-btn,
+.gem-plus-btn,
+.add-subfolder-btn {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  border-radius: 3px !important;
+  transition: all 0.2s !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  position: relative !important;
+  z-index: 101 !important;
+  pointer-events: auto !important;
+  border: 1px solid transparent !important;
+}
+
+.edit-folder-btn {
+  background: var(--accent-color, #4285f4) !important;
+  color: white !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+.delete-folder-btn {
+  background: #f44336 !important;
+  /* Red for delete */
+  color: white !important;
+  border-color: #f44336 !important;
+}
+
+.gem-plus-btn {
+  background: #ffc107 !important;
+  /* Amber for gem-related actions */
+  color: black !important;
+  border-color: #ffc107 !important;
+}
+
+.add-subfolder-btn {
+  background: #34a853 !important;   /* solid green — same on every folder */
+  color: #d0d0d0 !important;        /* grey icon */
+  border-color: #2d8f47 !important;
+}
+
+.add-subfolder-btn:hover {
+  background: #2d8f47 !important;
+  transform: scale(1.1) !important;
+}
+
+.edit-folder-btn svg,
+.delete-folder-btn svg,
+.gem-plus-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+  pointer-events: none !important;
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+.add-subfolder-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+  pointer-events: none !important;
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+.edit-folder-btn:hover {
+  background: #1a73e8 !important;
+  /* Darker blue on hover */
+  transform: scale(1.1) !important;
+}
+
+.delete-folder-btn:hover {
+  background: #d93025 !important;
+  /* Darker red on hover */
+  transform: scale(1.1) !important;
+}
+
+.gem-plus-btn:hover {
+  background: #ffb300 !important;
+  /* Darker amber on hover */
+  transform: scale(1.1) !important;
+}
+
+.folder-conversations {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+}
+
+.folder-item[data-expanded="true"] .folder-conversations {
+  display: flex;
+  max-height: none;
+  overflow: visible;
+  opacity: 1;
+  padding-bottom: 4px;
+}
+
+.conversation-item {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 4px 12px !important;
+  background: var(--background-secondary, rgba(255, 255, 255, 0.05)) !important;
+  border: 1px solid rgba(0, 0, 0, 0.15) !important;
+  /* Dark border for light mode */
+  border-radius: 0 !important;
+  transition: all 0.2s !important;
+  gap: 12px !important;
+  min-height: 40px !important;
+  position: relative !important;
+  margin-bottom: -1px !important;
+  /* Overlap borders so they touch */
+  -webkit-user-select: none;
+  /* Safari support */
+  user-select: none;
+  /* Prevent text selection during drag */
+}
+
+.conversation-item .conversation-link {
+  flex: 1;
+  pointer-events: auto !important;
+  z-index: 1 !important;
+  /* Allow drag events to bubble up to the conversation item */
+  -webkit-user-drag: none;
+  /* Disable native drag for links */
+  -moz-user-drag: none;
+  /* Firefox */
+  -webkit-user-select: none;
+  /* Safari support */
+  user-select: none;
+  /* Prevent text selection during drag */
+}
+
+.conversation-item[draggable="true"] {
+  cursor: move !important;
+}
+
+/* Hide link interaction when actually dragging the conversation item */
+.conversation-item[draggable="true"].dragging .conversation-link {
+  pointer-events: none !important;
+}
+
+.conversation-item:hover {
+  border-color: rgba(0, 0, 0, 0.3) !important;
+  /* Darker border on hover instead of background change */
+  z-index: 2 !important;
+  /* Bring hovered item above others */
+  transform: none !important;
+  /* Remove the translateX to prevent layout shift */
+}
+
+.conversation-item.dragging {
+  opacity: 0.5 !important;
+  transform: scale(0.95) !important;
+  z-index: 1000 !important;
+  pointer-events: none !important;
+  /* Allow mouse events to pass through */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+  background: rgba(66, 133, 244, 0.15) !important;
+  border: 1px solid var(--accent-color, #4285f4) !important;
+}
+
+.conversation-link {
+  color: #202124 !important;
+  /* Black text for light mode readability */
+  text-decoration: none !important;
+  flex: 1;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  display: block !important;
+  /* Take full width for easier clicking */
+  width: 100% !important;
+}
+
+.conversation-link:hover {
+  color: #1a73e8 !important;
+  /* Darker blue for better contrast on hover */
+}
+
+/* FORCE CONVERSATION ACTION BUTTONS TO BE VISIBLE within folder list */
+.conversation-actions {
+  display: flex !important;
+  gap: 4px !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  margin-left: auto !important;
+  flex-shrink: 0 !important;
+  z-index: 100 !important;
+  position: relative !important;
+}
+
+.conversation-item .conversation-actions {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.conversation-edit-btn,
+.conversation-trash-btn {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  border-radius: 3px !important;
+  transition: all 0.2s !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  position: relative !important;
+  z-index: 101 !important;
+  pointer-events: auto !important;
+  border: 1px solid transparent !important;
+}
+
+.conversation-edit-btn {
+  background: var(--accent-color, #4285f4) !important;
+  color: white !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+.conversation-trash-btn {
+  background: #f44336 !important;
+  color: white !important;
+  border-color: #f44336 !important;
+}
+
+.conversation-edit-btn svg,
+.conversation-trash-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+  pointer-events: none !important;
+  fill: currentColor !important;
+  /* Inherit color from parent button */
+}
+
+.conversation-edit-btn:hover {
+  background: #1a73e8 !important;
+  transform: scale(1.1) !important;
+}
+
+.conversation-trash-btn:hover {
+  background: #d93025 !important;
+  transform: scale(1.1) !important;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 12px;
+  color: var(--text-secondary, #aaa);
+  font-size: 12px;
+}
+
+.empty-state p {
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+}
+
+/* Buttons */
+.add-button {
+  background: var(--accent-color, #4285f4) !important;
+  border: none !important;
+  color: white !important;
+  cursor: pointer !important;
+  padding: 4px !important;
+  border-radius: 4px !important;
+  transition: all 0.2s !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 16px !important;
+  font-weight: bold !important;
+}
+
+.add-button:hover {
+  background: var(--accent-color, #4285f4) !important;
+  color: white !important;
+  transform: scale(1.1);
+}
+
+/* Export/Import buttons in header - styled like + folder button */
+#folders-export-btn,
+#folders-import-btn {
+  background: var(--accent-color, #4285f4) !important;
+  border: none !important;
+  color: white !important;
+  cursor: pointer !important;
+  padding: 6px !important;
+  border-radius: 4px !important;
+  font-size: 16px !important;
+  transition: all 0.2s !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#folders-export-btn:hover,
+#folders-import-btn:hover {
+  background: var(--accent-color, #4285f4) !important;
+  color: white !important;
+  transform: scale(1.1);
+}
+
+/* Sync button - keep original styling */
+#folders-bulk-scan-btn {
+  background: none !important;
+  border: none !important;
+  color: var(--text-secondary, #aaa) !important;
+  cursor: pointer !important;
+  padding: 6px !important;
+  border-radius: 4px !important;
+  font-size: 16px !important;
+  transition: all 0.2s !important;
+  width: 24px !important;
+  height: 24px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#folders-bulk-scan-btn:hover {
+  background: var(--background-secondary, rgba(255, 255, 255, 0.1)) !important;
+  color: var(--text-primary, #fff) !important;
+  transform: scale(1.1);
+}
+
+/* Animation for new items */
+@keyframes slideInFromTop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.folder-item {
+  animation: none;
+}
+
+/* Temporary Message Animation */
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.easy-folders-temp-message {
+  animation: fadeInOut 3s ease-in-out forwards;
+}
+
+@keyframes easy-folders-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.easy-folders-auto-scroll-notice {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(32, 33, 36, 0.92);
+  color: #fff;
+  font-size: 13px;
+  font-family: 'Google Sans', sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  z-index: 10005;
+  pointer-events: none;
+  letter-spacing: 0.2px;
+}
+
+.easy-folders-auto-scroll-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: easy-folders-spin 0.9s linear infinite;
+}
+
+/* Light theme compatibility - Force light mode styling */
+.easy-folders-container {
+  --text-primary: #202124 !important;
+  --text-secondary: #5f6368 !important;
+  --background-secondary: rgba(0, 0, 0, 0.05) !important;
+  --border-color: rgba(0, 0, 0, 0.15) !important;
+  --accent-color: #1a73e8 !important;
+}
+
+/* Additional specific overrides for light mode */
+.easy-folders-container .folder-name {
+  color: #202124 !important;
+}
+
+.easy-folders-container .conversation-link {
+  color: #202124 !important;
+}
+
+.easy-folders-container .conversation-item {
+  border-color: rgba(0, 0, 0, 0.15) !important;
+}
+
+.easy-folders-container .conversation-item:hover {
+  border-color: rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Remove any background color overrides on hover */
+.easy-folders-container .folder-header:hover {
+  background-color: transparent !important;
+}
+
+.easy-folders-container .conversation-item:hover {
+  background-color: inherit !important;
+}
+
+/* Additional light mode specific fixes */
+.easy-folders-container .folder-count {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  font-weight: 700 !important;
+  font-size: 9.5px !important;
+}
+
+/* Dark theme overrides driven by Easy Folders theme classes */
+.easy-folders-container.easy-folders-dark {
+  --text-primary: #e3e3e3 !important;
+  --text-secondary: #aaa !important;
+  --background-secondary: rgba(255, 255, 255, 0.08) !important;
+  --border-color: rgba(255, 255, 255, 0.15) !important;
+  --accent-color: #4285f4 !important;
+}
+
+.easy-folders-container.easy-folders-light {
+  background-color: transparent !important;
+}
+
+.easy-folders-container.easy-folders-light #folders-header-menu-btn {
+  color: #333 !important;
+}
+
+.easy-folders-container.easy-folders-light #folders-search::placeholder {
+  color: #000000 !important;
+}
+
+.easy-folders-container.easy-folders-dark #folders-search::placeholder {
+  color: #ffffff !important;
+}
+
+.easy-folders-container.easy-folders-dark #folders-header-menu-btn {
+  color: #fff !important;
+}
+
+.easy-folders-container.easy-folders-dark .folder-name,
+.easy-folders-container.easy-folders-dark .conversation-link {
+  color: #ffffff !important;
+}
+
+.easy-folders-container.easy-folders-dark .conversation-item {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.easy-folders-container.easy-folders-dark .conversation-item:hover {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.easy-folders-container.easy-folders-dark .folder-count {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+.easy-folders-gem-header-btn {
+  margin-left: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--accent-color, #4285f4) !important;
+  background: rgba(66, 133, 244, 0.12) !important;
+  color: var(--accent-color, #4285f4) !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  transition: background 0.2s ease, color 0.2s ease !important;
+}
+
+.easy-folders-gem-header-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.easy-folders-gem-header-btn:hover {
+  background: var(--accent-color, #4285f4) !important;
+  color: #ffffff !important;
+}
+
+.easy-folders-gem-header-btn-disabled {
+  background: #bdc1c6 !important; /* Google grey */
+  color: #ffffff !important;
+  cursor: not-allowed !important;
+  opacity: 1 !important;
+  border: none !important;
+}
+
+.easy-folders-gem-header-btn-disabled:hover {
+  background: rgba(66, 133, 244, 0.12) !important;
+  color: var(--accent-color, #4285f4) !important;
+}
+
+/* Modal surface theming */
+.easy-folders-modal[data-easy-modal-theme="dark"]>div,
+.easy-folders-modal[data-easy-modal-theme="dark"] [data-easy-modal-surface] {
+  background: #1f2332 !important;
+  color: #f6f7ff !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+  border-radius: 14px !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="dark"] [data-easy-modal-input],
+.easy-folders-modal[data-easy-modal-theme="dark"] input,
+.easy-folders-modal[data-easy-modal-theme="dark"] select {
+  background: #101528 !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #f5f6ff !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="dark"] [data-easy-modal-neutral],
+.easy-folders-modal[data-easy-modal-theme="dark"] button[data-easy-modal-neutral] {
+  background: #2f3444 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #eef0ff !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="dark"] [data-easy-modal-subtext] {
+  color: #c7cede !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="dark"] [data-easy-modal-row] {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #f6f7ff !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="light"]>div,
+.easy-folders-modal[data-easy-modal-theme="light"] [data-easy-modal-surface] {
+  background: #ffffff !important;
+  color: #1f232b !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="light"] [data-easy-modal-input],
+.easy-folders-modal[data-easy-modal-theme="light"] input,
+.easy-folders-modal[data-easy-modal-theme="light"] select {
+  background: #f0f0f0 !important;
+  border: 1px solid #ccc !important;
+  color: #202124 !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="light"] [data-easy-modal-neutral],
+.easy-folders-modal[data-easy-modal-theme="light"] button[data-easy-modal-neutral] {
+  background: #f4f5f8 !important;
+  border: 1px solid #dfe2ea !important;
+  color: #3b3f47 !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="light"] [data-easy-modal-subtext] {
+  color: #5d616e !important;
+}
+
+.easy-folders-modal[data-easy-modal-theme="light"] [data-easy-modal-row] {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+  color: #1f232b !important;
+}
+
+/* Plus button for conversations in Gemini sidebar */
+.easy-folders-plus-btn {
+  position: absolute !important;
+  left: 6px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: rgba(66, 133, 244, 0.1) !important;
+  border: 1px solid var(--accent-color, #4285f4) !important;
+  color: var(--accent-color, #4285f4) !important;
+  padding: 2px !important;
+  cursor: pointer !important;
+  border-radius: 3px !important;
+  z-index: 10 !important;
+  opacity: 0 !important;
+  /* Hidden by default */
+  transition: all 0.2s !important;
+  width: 18px !important;
+  height: 18px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.easy-folders-plus-btn:hover {
+  opacity: 1 !important;
+  background: var(--accent-color, #4285f4) !important;
+  color: white !important;
+  transform: translateY(-50%) scale(1.1) !important;
+}
+
+/* Show plus button on hover of the conversation item */
+[data-test-id="conversation"]:hover .easy-folders-plus-btn,
+recent-chat-list-item:hover .easy-folders-plus-btn,
+.conversation-item:hover .easy-folders-plus-btn,
+a[href*="/app/"]:hover .easy-folders-plus-btn,
+a[href*="/c/"]:hover .easy-folders-plus-btn,
+a[href*="/gem/"]:hover .easy-folders-plus-btn,
+div[jslog*="c_"]:hover .easy-folders-plus-btn {
+  opacity: 0.8 !important;
+}
+
+/* Ensure conversation text doesn't overlap with plus button */
+[data-test-id="conversation"]:not(.easy-folders-container *),
+recent-chat-list-item:not(.easy-folders-container *),
+
+a[href*="/app/"]:not(.easy-folders-container *),
+a[href*="/c/"]:not(.easy-folders-container *),
+a[href*="/gem/"]:not(.easy-folders-container *),
+div[jslog*="c_"]:not(.easy-folders-container *) {
+  padding-left: 0px !important;
+}
+
+/* Reset the internal folder link padding back to normal */
+.easy-folders-container .conversation-link,
+.easy-folders-container a[href*="/app/"],
+.easy-folders-container a[href*="/c/"],
+.easy-folders-container a[href*="/gem/"] {
+  padding-left: 0 !important;
+}
+
+/* Style for our injected menu item in Gemini's 3-dot menu */
+.easy-folders-menu-item .mat-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+  transform: scale(1.1) !important;
+}
+
+.folder-toggle-btn svg {
+  width: 12px !important;
+  height: 12px !important;
+  transition: transform 0.2s ease !important;
+  fill: currentColor !important;
+  display: block !important;
+}
+
+.folder-item[data-expanded="true"] .folder-toggle-btn svg {
+  transform: rotate(90deg);
+}
+
+/* Force SVG visibility */
+.folder-toggle-btn svg path {
+  fill: currentColor !important;
+}
+
+/* GEM PLUS BUTTON STYLES - Rounded Square Style (for /gems/view and sidebar gems) */
+.easy-folders-gem-plus-btn-wrapper {
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: 999 !important;
+  pointer-events: auto !important;
+}
+
+[data-test-id="gem-card"] {
+  position: relative !important;
+}
+
+.easy-folders-gem-plus-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  width: 28px !important;
+  height: 28px !important;
+  box-sizing: border-box !important;
+}
+
+.easy-folders-gem-plus-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  display: block !important;
+}
+
+/* Adjust position for sidebar gem links if needed (smaller version) */
+a[href*="/gem/"]:not([data-test-id="gem-card"]) .easy-folders-gem-plus-btn,
+.sidebar-gem-item .easy-folders-gem-plus-btn {
+  width: 20px !important;
+  height: 20px !important;
+  padding: 3px !important;
+  border-radius: 3px !important;
+  top: 50% !important;
+  left: 4px !important;
+  transform: translateY(-50%) !important;
+  box-shadow: none !important;
+  /* No heavy shadow for smaller buttons */
+  opacity: 0.3 !important;
+  /* More subtle in sidebar */
+}
+
+a[href*="/gem/"]:not([data-test-id="gem-card"]):hover .easy-folders-gem-plus-btn,
+.sidebar-gem-item:hover .easy-folders-gem-plus-btn {
+  opacity: 1 !important;
+  transform: translateY(-50%) scale(1.1) !important;
+}
+
+
+/* Conversation reordering drop zones - Enhanced with gradient like folders */
+.conversation-item.drop-above {
+  border-top: 3px solid var(--accent-color, #4285f4) !important;
+  border-top-left-radius: 4px !important;
+  border-top-right-radius: 4px !important;
+  margin-top: 8px !important;
+  /* Added margin for visual separation */
+  position: relative !important;
+}
+
+.conversation-item.drop-above::before {
+  content: '' !important;
+  position: absolute !important;
+  top: -4px !important;
+  left: -4px !important;
+  right: -4px !important;
+  height: 8px !important;
+  background: linear-gradient(90deg, var(--accent-color, #4285f4), #34a853) !important;
+  border-radius: 4px !important;
+  z-index: 1000 !important;
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.6) !important;
+  opacity: 1 !important;
+  display: block !important;
+  animation: fadeInBorder 0.2s ease-out forwards;
+}
+
+.conversation-item.drop-below {
+  border-bottom: 3px solid var(--accent-color, #4285f4) !important;
+  border-bottom-left-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
+  margin-bottom: 8px !important;
+  /* Added margin for visual separation */
+  position: relative !important;
+}
+
+.conversation-item.drop-below::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: -4px !important;
+  left: -4px !important;
+  right: -4px !important;
+  height: 8px !important;
+  background: linear-gradient(90deg, #34a853, var(--accent-color, #4285f4)) !important;
+  border-radius: 4px !important;
+  z-index: 1000 !important;
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.6) !important;
+  opacity: 1 !important;
+  display: block !important;
+  animation: fadeInBorder 0.2s ease-out forwards;
+}
+
+/* Modals general styling */
+.easy-folders-modal {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.easy-folders-modal input,
+.easy-folders-modal select,
+.easy-folders-modal button {
+  font-family: 'Google Sans', sans-serif;
+}
+
+/* Remove or comment out the following old rules to avoid conflicts:
+.easy-folders-modal #easy-folders-modal-pin-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: var(--text-secondary, #aaa);
+    cursor: pointer;
+    font-size: 1.2em;
+    padding: 8px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+}
+
+.easy-folders-modal #easy-folders-modal-pin-btn.pinned {
+    background: rgba(255, 193, 7, 0.1);
+    color: #ffc107;
+}
+.easy-folders-modal #easy-folders-modal-pin-btn:hover {
+    background: var(--background-secondary, rgba(255,255,255,0.1));
+    color: var(--text-primary, #fff);
+    transform: scale(1.1);
+}
+.easy-folders-modal #easy-folders-modal-pin-btn.pinned:hover {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+*/
+
+/* Basic styling for modals to ensure they always display correctly */
+.easy-folders-modal {
+  position: fixed;
+  z-index: 9999;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.easy-folders-modal>div {
+  background: var(--md-sys-color-surface-container, #23272f);
+  color: var(--text-primary, #fff);
+  padding: 28px 24px 20px 24px;
+  border-radius: 12px;
+  min-width: 320px;
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+}
+
+/* Force white color for all folder and conversation titles */
+.folder-name,
+.conversation-link,
+.folders-title,
+.conversation-item a {
+  color: #ffffff !important;
+}
+
+.conversation-link:visited,
+.conversation-link:hover,
+.conversation-link:active {
+  color: #ffffff !important;
+}
+
+/* Easy Folders Light Theme - matches Gemini's light theme */
+.easy-folders-light {
+  --background-primary: #fff;
+  --background-secondary: #f7f8fa;
+  --border-color: #e0e3e8;
+  --accent-color: #4285f4;
+  --text-primary: #202124;
+  --text-secondary: #5f6368;
+  --icon-color: #5f6368;
+  --input-background: #f1f3f4;
+  --input-border: #e0e3e8;
+  --input-text: #202124;
+  --input-placeholder: #9aa0a6;
+}
+
+.easy-folders-light .folders-sidebar {
+  background: var(--background-primary, #fff);
+  color: var(--text-primary, #202124);
+  border-right: 1px solid var(--border-color, #e0e3e8);
+}
+
+.easy-folders-light .folders-header {
+  color: var(--text-primary, #202124);
+  border-bottom: 1px solid var(--border-color, #e0e3e8);
+}
+
+.easy-folders-light .folders-list {
+  background: transparent;
+}
+
+.easy-folders-light .folder-item {
+  background: var(--background-secondary, #f7f8fa);
+  color: var(--text-primary, #202124);
+  border: 1px solid var(--border-color, #e0e3e8);
+}
+
+.easy-folders-light .folder-item:hover {
+  box-shadow: 0 2px 8px rgba(60, 64, 67, 0.08);
+  background: #f1f3f4;
+}
+
+.easy-folders-light .folder-item.drag-over {
+  background: rgba(66, 133, 244, 0.08) !important;
+  border-color: var(--accent-color, #4285f4) !important;
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.10) !important;
+}
+
+.easy-folders-light .folder-header:hover {
+  background: #f1f3f4;
+}
+
+.easy-folders-light .folder-name {
+  color: var(--text-primary, #202124);
+}
+
+.easy-folders-light .folder-count {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  font-weight: 700 !important;
+  font-size: 9.5px !important;
+}
+
+.easy-folders-light .edit-folder-btn {
+  background: var(--accent-color, #4285f4) !important;
+  color: #fff !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+.easy-folders-light .delete-folder-btn {
+  background: #f44336 !important;
+  color: #fff !important;
+  border-color: #f44336 !important;
+}
+
+.easy-folders-light .gem-plus-btn {
+  background: #ffc107 !important;
+  color: #202124 !important;
+  border-color: #ffc107 !important;
+}
+
+.easy-folders-light #folders-search {
+  background: var(--input-background, #f1f3f4);
+  color: #202124 !important;
+  border: 1px solid var(--input-border, #e0e3e8);
+}
+
+.easy-folders-light #folders-search::placeholder {
+  color: var(--input-placeholder, #9aa0a6);
+}
+
+.easy-folders-light .folders-list::-webkit-scrollbar-thumb {
+  background: var(--border-color, #e0e3e8);
+}
+
+/* End Easy Folders Light Theme */
+
+.easy-folders-modal #easy-folders-modal-save-conv-btn {
+  color: #fff !important;
+}
+
+.easy-folders-modal #easy-folders-modal-pin-btn {
+  background: #111 !important;
+  /* black background for unpinned */
+  color: #aaa !important;
+}
+
+.easy-folders-modal #easy-folders-modal-pin-btn.pinned {
+  background: #ffc107 !important;
+  /* solid yellow for pinned */
+  color: #111 !important;
+}
+
+/* Modal text for 'Creating a folder for: XXX' and 'Color:' label should be black for readability */
+.easy-folders-modal .easy-folders-modal-creating-text,
+.easy-folders-modal .easy-folders-modal-color-label {
+  color: #202124 !important;
+}
+
+/* If the modal text and color label do not have specific classes, use more generic selectors as fallback */
+.easy-folders-modal [id*="creating"],
+.easy-folders-modal label[for*="color"],
+.easy-folders-modal label:contains('Color:') {
+  color: #202124 !important;
+}
+
+.easy-folders-modal div[style*="Creating folder for"],
+.easy-folders-modal div[style*="color:#aaa"],
+.easy-folders-modal div[style*="color: #aaa"],
+.easy-folders-modal label[style*="Color:"],
+.easy-folders-modal label[style*="color:#ffffff"],
+.easy-folders-modal label[style*="color: #ffffff"] {
+  color: #202124 !important;
+}
+
+/* Also force strong inside the modal to black for the gem name */
+.easy-folders-modal strong[style*="color:#ffffff"],
+.easy-folders-modal strong[style*="color: #ffffff"] {
+  color: #202124 !important;
+}
+
+[data-test-id="gem-card"] {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.easy-folders-gem-plus-btn {
+  align-self: center !important;
+  vertical-align: middle !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.easy-folders-container .folder-name {
+  color: #fff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-container .folder-name {
+    color: #fff !important;
+  }
+}
+
+.easy-folders-light .folder-name {
+  color: #202124 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-container .conversation-link {
+    color: #fff !important;
+  }
+}
+
+.easy-folders-light .conversation-link {
+  color: #202124 !important;
+}
+
+.easy-folders-modal-inner {
+  background: var(--md-sys-color-surface-container, #23272f);
+  color: var(--text-primary, #fff);
+  padding: 28px 24px 20px 24px;
+  border-radius: 12px;
+  min-width: 320px;
+  box-shadow: 0 4px 32px #0008;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+}
+
+@media (prefers-color-scheme: light) {
+  .easy-folders-modal-inner {
+    background: #fff !important;
+    color: #202124 !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-modal-inner {
+    background: #23272f !important;
+    color: #e3e3e3 !important;
+  }
+}
+
+/* Modal title styling */
+.easy-folders-modal-title {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.2em;
+  font-weight: 600;
+  margin-bottom: 2px;
+  text-align: center;
+}
+
+/* Modal description styling */
+.easy-folders-modal-desc {
+  font-size: 1em;
+  margin-bottom: 10px;
+  text-align: center;
+  max-width: 320px;
+  word-break: break-all;
+}
+
+/* Folder list container in modal */
+.easy-folders-modal-folder-list {
+  max-height: 220px;
+  overflow-y: auto;
+  width: 100%;
+}
+
+/* Cancel button in modal */
+.easy-folders-modal-cancel-btn {
+  background: none;
+  color: var(--text-secondary, #aaa);
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 1em;
+  margin-left: 0 !important;
+  z-index: 10000 !important;
+}
+
+.easy-folders-chat-container-relative {
+  position: relative !important;
+}
+
+.easy-folders-gem-header-btn-chat {
+  position: absolute !important;
+  top: 16px !important;
+  left: 16px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--accent-color, #4285f4) !important;
+  background: var(--accent-color, #4285f4) !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+  z-index: 1000 !important;
+}
+
+border: 1px solid var(--input-border, #e0e3e8);
+}
+
+.easy-folders-light #folders-search::placeholder {
+  color: var(--input-placeholder, #9aa0a6);
+}
+
+.easy-folders-light .folders-list::-webkit-scrollbar-thumb {
+  background: var(--border-color, #e0e3e8);
+}
+
+/* End Easy Folders Light Theme */
+
+.easy-folders-modal #easy-folders-modal-save-conv-btn {
+  color: #fff !important;
+}
+
+.easy-folders-modal #easy-folders-modal-pin-btn {
+  background: #111 !important;
+  /* black background for unpinned */
+  color: #aaa !important;
+}
+
+.easy-folders-modal #easy-folders-modal-pin-btn.pinned {
+  background: #ffc107 !important;
+  /* solid yellow for pinned */
+  color: #111 !important;
+}
+
+/* Modal text for 'Creating a folder for: XXX' and 'Color:' label should be black for readability */
+.easy-folders-modal .easy-folders-modal-creating-text,
+.easy-folders-modal .easy-folders-modal-color-label {
+  color: #202124 !important;
+}
+
+/* If the modal text and color label do not have specific classes, use more generic selectors as fallback */
+.easy-folders-modal [id*="creating"],
+.easy-folders-modal label[for*="color"],
+.easy-folders-modal label:contains('Color:') {
+  color: #202124 !important;
+}
+
+.easy-folders-modal div[style*="Creating folder for"],
+.easy-folders-modal div[style*="color:#aaa"],
+.easy-folders-modal div[style*="color: #aaa"],
+.easy-folders-modal label[style*="Color:"],
+.easy-folders-modal label[style*="color:#ffffff"],
+.easy-folders-modal label[style*="color: #ffffff"] {
+  color: #202124 !important;
+}
+
+/* Also force strong inside the modal to black for the gem name */
+.easy-folders-modal strong[style*="color:#ffffff"],
+.easy-folders-modal strong[style*="color: #ffffff"] {
+  color: #202124 !important;
+}
+
+[data-test-id="gem-card"] {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.easy-folders-gem-plus-btn {
+  align-self: center !important;
+  vertical-align: middle !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.easy-folders-container .folder-name {
+  color: #fff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-container .folder-name {
+    color: #fff !important;
+  }
+}
+
+.easy-folders-light .folder-name {
+  color: #202124 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-container .conversation-link {
+    color: #fff !important;
+  }
+}
+
+.easy-folders-light .conversation-link {
+  color: #202124 !important;
+}
+
+.easy-folders-modal-inner {
+  background: var(--md-sys-color-surface-container, #23272f);
+  color: var(--text-primary, #fff);
+  padding: 28px 24px 20px 24px;
+  border-radius: 12px;
+  min-width: 320px;
+  box-shadow: 0 4px 32px #0008;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+}
+
+@media (prefers-color-scheme: light) {
+  .easy-folders-modal-inner {
+    background: #fff !important;
+    color: #202124 !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-modal-inner {
+    background: #23272f !important;
+    color: #e3e3e3 !important;
+  }
+}
+
+/* Modal title styling */
+.easy-folders-modal-title {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.2em;
+  font-weight: 600;
+  margin-bottom: 2px;
+  text-align: center;
+}
+
+/* Modal description styling */
+.easy-folders-modal-desc {
+  font-size: 1em;
+  margin-bottom: 10px;
+  text-align: center;
+  max-width: 320px;
+  word-break: break-all;
+}
+
+/* Folder list container in modal */
+.easy-folders-modal-folder-list {
+  max-height: 220px;
+  overflow-y: auto;
+  width: 100%;
+}
+
+/* Cancel button in modal */
+.easy-folders-modal-cancel-btn {
+  background: none;
+  color: var(--text-secondary, #aaa);
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 1em;
+  margin-left: 0 !important;
+  z-index: 10000 !important;
+}
+
+.easy-folders-chat-container-relative {
+  position: relative !important;
+}
+
+.easy-folders-gem-header-btn-chat {
+  position: absolute !important;
+  top: 16px !important;
+  left: 16px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--accent-color, #4285f4) !important;
+  background: var(--accent-color, #4285f4) !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+  z-index: 1000 !important;
+}
+
+/* Folder-specific font color overrides */
+.easy-folders-container .folder-item {
+  color: var(--easy-folders-folder-font-color, var(--text-primary, #202124)) !important;
+}
+
+.easy-folders-container .folder-item .folder-name,
+.easy-folders-container .folder-item .folder-name-section,
+.easy-folders-container .folder-item .folder-meta-actions,
+.easy-folders-container .folder-item .conversation-item,
+.easy-folders-container .folder-item .conversation-link,
+.easy-folders-container .folder-item .conversation-link:visited {
+  color: inherit !important;
+}
+
+}
+
+border: 1px solid var(--input-border, #e0e3e8);
+}
+
+.easy-folders-light #folders-search::placeholder {
+  color: var(--input-placeholder, #9aa0a6);
+}
+
+.easy-folders-light .folders-list::-webkit-scrollbar-thumb {
+  background: var(--border-color, #e0e3e8);
+}
+
+/* End Easy Folders Light Theme */
+
+.easy-folders-modal #easy-folders-modal-save-conv-btn {
+  color: #fff !important;
+}
+
+.easy-folders-modal #easy-folders-modal-pin-btn {
+  background: #111 !important;
+  /* black background for unpinned */
+  color: #aaa !important;
+}
+
+.easy-folders-modal #easy-folders-modal-pin-btn.pinned {
+  background: #ffc107 !important;
+  /* solid yellow for pinned */
+  color: #111 !important;
+}
+
+/* Modal text for 'Creating a folder for: XXX' and 'Color:' label should be black for readability */
+.easy-folders-modal .easy-folders-modal-creating-text,
+.easy-folders-modal .easy-folders-modal-color-label {
+  color: #202124 !important;
+}
+
+/* If the modal text and color label do not have specific classes, use more generic selectors as fallback */
+.easy-folders-modal [id*="creating"],
+.easy-folders-modal label[for*="color"],
+.easy-folders-modal label:contains('Color:') {
+  color: #202124 !important;
+}
+
+.easy-folders-modal div[style*="Creating folder for"],
+.easy-folders-modal div[style*="color:#aaa"],
+.easy-folders-modal div[style*="color: #aaa"],
+.easy-folders-modal label[style*="Color:"],
+.easy-folders-modal label[style*="color:#ffffff"],
+.easy-folders-modal label[style*="color: #ffffff"] {
+  color: #202124 !important;
+}
+
+/* Also force strong inside the modal to black for the gem name */
+.easy-folders-modal strong[style*="color:#ffffff"],
+.easy-folders-modal strong[style*="color: #ffffff"] {
+  color: #202124 !important;
+}
+
+[data-test-id="gem-card"] {
+  display: flex !important;
+  align-items: center !important;
+}
+
+.easy-folders-gem-plus-btn {
+  align-self: center !important;
+  vertical-align: middle !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.easy-folders-container .folder-name {
+  color: #fff !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-container .folder-name {
+    color: #fff !important;
+  }
+}
+
+.easy-folders-light .folder-name {
+  color: #202124 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-container .conversation-link {
+    color: #fff !important;
+  }
+}
+
+.easy-folders-light .conversation-link {
+  color: #202124 !important;
+}
+
+.easy-folders-modal-inner {
+  background: var(--md-sys-color-surface-container, #23272f);
+  color: var(--text-primary, #fff);
+  padding: 28px 24px 20px 24px;
+  border-radius: 12px;
+  min-width: 320px;
+  box-shadow: 0 4px 32px #0008;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  position: relative;
+}
+
+@media (prefers-color-scheme: light) {
+  .easy-folders-modal-inner {
+    background: #fff !important;
+    color: #202124 !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .easy-folders-modal-inner {
+    background: #23272f !important;
+    color: #e3e3e3 !important;
+  }
+}
+
+/* Modal title styling */
+.easy-folders-modal-title {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.2em;
+  font-weight: 600;
+  margin-bottom: 2px;
+  text-align: center;
+}
+
+/* Modal description styling */
+.easy-folders-modal-desc {
+  font-size: 1em;
+  margin-bottom: 10px;
+  text-align: center;
+  max-width: 320px;
+  word-break: break-all;
+}
+
+/* Folder list container in modal */
+.easy-folders-modal-folder-list {
+  max-height: 220px;
+  overflow-y: auto;
+  width: 100%;
+}
+
+/* Cancel button in modal */
+.easy-folders-modal-cancel-btn {
+  background: none;
+  color: var(--text-secondary, #aaa);
+  border: none;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 1em;
+  margin-left: 0 !important;
+  z-index: 10000 !important;
+}
+
+.easy-folders-chat-container-relative {
+  position: relative !important;
+}
+
+.easy-folders-gem-header-btn-chat {
+  position: absolute !important;
+  top: 16px !important;
+  left: 16px !important;
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--accent-color, #4285f4) !important;
+  background: var(--accent-color, #4285f4) !important;
+  color: #fff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25) !important;
+  z-index: 1000 !important;
+}
+
+/* Folder-specific font color overrides */
+.easy-folders-container .folder-item {
+  color: var(--easy-folders-folder-font-color, var(--text-primary, #202124)) !important;
+}
+
+.easy-folders-container .folder-item .folder-name,
+.easy-folders-container .folder-item .folder-name-section,
+.easy-folders-container .folder-item .folder-meta-actions,
+.easy-folders-container .folder-item .conversation-item,
+.easy-folders-container .folder-item .conversation-link,
+.easy-folders-container .folder-item .conversation-link:visited {
+  color: inherit !important;
+}
+
+.easy-folders-container .folder-item .conversation-link:hover {
+  color: inherit !important;
+  text-decoration: underline !important;
+}
+
+/* --- Sort Menu Redesign --- */
+.easy-folders-sort-menu {
+  background: var(--background-primary, #202124) !important;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1)) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+  padding: 6px 0 !important;
+  min-width: 180px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  z-index: 999999 !important;
+  font-family: 'Google Sans', sans-serif !important;
+  font-size: 13px !important;
+  color: var(--text-primary, #e3e3e3) !important;
+  font-weight: normal !important;
+}
+
+/* Light Mode Override */
+.easy-folders-sort-menu.easy-folders-light {
+  background: #ffffff !important;
+  border-color: #dadce0 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  color: #202124 !important;
+}
+
+.sort-menu-header {
+  padding: 8px 16px 4px !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  color: var(--text-secondary, #9aa0a6) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+}
+
+.easy-folders-sort-menu.easy-folders-light .sort-menu-header {
+  color: #5f6368 !important;
+}
+
+.sort-menu-item {
+  padding: 8px 16px !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  transition: background 0.15s !important;
+  color: inherit !important;
+}
+
+.sort-menu-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.easy-folders-sort-menu.easy-folders-light .sort-menu-item:hover {
+  background: #f1f3f4 !important;
+}
+
+.sort-menu-item.active {
+  color: var(--accent-color, #8ab4f8) !important;
+  font-weight: 500 !important;
+}
+
+.easy-folders-sort-menu.easy-folders-light .sort-menu-item.active {
+  color: #1a73e8 !important;
+}
+
+.sort-check {
+  width: 16px !important;
+  display: inline-block !important;
+  text-align: center !important;
+  font-weight: bold !important;
+}
+
+/* Fix for injected gem header button being unclickable and always blue */
+.easy-folders-gem-header-btn-chat {
+  position: fixed !important;
+  bottom: 30px !important;
+  right: 30px !important;
+  top: auto !important;
+  left: auto !important;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+  z-index: 2147483647 !important;
+}
+
+.easy-folders-gem-header-btn-chat svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+.easy-folders-gem-header-btn-chat.easy-folders-gem-header-btn-disabled {
+  background: #bdc1c6 !important;
+  border-color: #bdc1c6 !important;
+  box-shadow: none !important;
+}
+
+/* ===================== SUBFOLDERS (v1.20) ===================== */
+
+.subfolder-item {
+  margin: 3px 0;
+  border-radius: 5px;
+  background: rgba(0,0,0,0.12);
+  overflow: hidden;
+  transition: box-shadow 0.15s ease;
+  flex-shrink: 0;
+}
+
+.easy-folders-container.easy-folders-light .subfolder-item {
+  background: rgba(0,0,0,0.06);
+}
+
+.subfolder-item.drag-over {
+  border-color: var(--accent-color, #4285f4) !important;
+  background: rgba(66,133,244,0.15) !important;
+}
+
+.subfolder-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 6px 4px 4px;
+  min-height: 30px;
+  cursor: default;
+  user-select: none;
+}
+
+.subfolder-name-section {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.subfolder-toggle-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+.subfolder-toggle-btn:hover { opacity: 1; }
+
+.subfolder-toggle-btn svg {
+  transition: transform 0.2s ease;
+  width: 10px;
+  height: 10px;
+}
+
+.subfolder-item[data-expanded="true"] .subfolder-toggle-btn svg {
+  transform: rotate(90deg);
+}
+
+.subfolder-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subfolder-meta-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.subfolder-count {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(0,0,0,0.35);
+  color: #fff;
+  border-radius: 50%;
+  min-width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  line-height: 1;
+}
+
+.subfolder-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.subfolder-item:hover .subfolder-actions {
+  opacity: 1;
+}
+
+.subfolder-action-btn {
+  background: var(--accent-color, #4285f4);
+  border: 1px solid var(--accent-color, #4285f4);
+  color: white;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.subfolder-action-btn:hover {
+  background: #1a73e8;
+  transform: scale(1.1);
+}
+
+.subfolder-action-btn svg {
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  fill: currentColor;
+}
+
+.subfolder-conversations {
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+}
+
+.subfolder-item[data-expanded="true"] .subfolder-conversations {
+  display: flex;
+  max-height: none;
+  overflow: visible;
+  opacity: 1;
+  padding: 0 4px 4px 4px;
+}
+
+/* Add subfolder button in folder actions */
+/* add-subfolder-btn color is defined with the other folder action buttons above */
+
+/* --- Ellipsis Menu Triggers --- */
+.folder-actions,
+.subfolder-actions,
+.conversation-actions {
+  max-width: none !important;
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.folder-menu-btn,
+.subfolder-menu-btn,
+.conversation-menu-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: none !important;
+  color: inherit !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.2s, background-color 0.2s !important;
+  position: relative !important;
+  z-index: 101 !important;
+  pointer-events: auto !important;
+}
+
+.folder-item:hover .folder-menu-btn,
+.subfolder-item:hover .subfolder-menu-btn,
+.conversation-item:hover .conversation-menu-btn {
+  opacity: 0.65 !important;
+  visibility: visible !important;
+}
+
+.folder-menu-btn:hover,
+.subfolder-menu-btn:hover,
+.conversation-menu-btn:hover,
+.folder-menu-btn.active,
+.subfolder-menu-btn.active,
+.conversation-menu-btn.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  background-color: rgba(128, 128, 128, 0.2) !important;
+}
+
+.folder-menu-btn svg:not(.ef-no-force-fill),
+.subfolder-menu-btn svg,
+.conversation-menu-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  pointer-events: none !important;
+}
+
+/* --- Theme-aware Premium Context Menu --- */
+.easy-folders-context-menu {
+  background: #1e1e1e !important;
+  color: #e3e3e3 !important;
+  border: 1px solid #3c4043 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+  padding: 6px 0 !important;
+  min-width: 190px !important;
+  font-family: 'Google Sans', 'Segoe UI', system-ui, -apple-system, sans-serif !important;
+  font-size: 13px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  pointer-events: auto !important;
+  max-height: calc(100vh - 16px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+.easy-folders-context-menu.easy-folders-light {
+  background: #ffffff !important;
+  color: #1f1f1f !important;
+  border: 1px solid #dadce0 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+}
+
+.context-menu-item {
+  display: flex !important;
+  align-items: center !important;
+  padding: 8px 14px !important;
+  cursor: pointer !important;
+  transition: background-color 0.15s ease !important;
+  user-select: none !important;
+  position: relative !important;
+}
+
+.context-menu-item:hover {
+  background-color: #2d2f31 !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item:hover {
+  background-color: #f1f3f4 !important;
+}
+
+.context-menu-icon {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 4px !important;
+  margin-right: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  border: 1px solid transparent !important;
+}
+
+.context-menu-icon svg {
+  width: 13px !important;
+  height: 13px !important;
+  pointer-events: none !important;
+}
+
+.context-menu-label {
+  flex-grow: 1 !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+}
+
+.context-menu-arrow {
+  margin-left: auto !important;
+  font-size: 9px !important;
+  opacity: 0.6 !important;
+  padding-left: 10px !important;
+}
+
+/* Header sort label inside sorting submenus */
+.sort-menu-header {
+  padding: 6px 14px 4px 14px !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.8px !important;
+  color: #80868b !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid #3c4043 !important;
+  margin-bottom: 4px !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .sort-menu-header {
+  border-bottom: 1px solid #dadce0 !important;
+  color: #70757a !important;
+}
+
+/* Active checked sorting indicator */
+.sort-check {
+  font-size: 14px !important;
+  font-weight: bold !important;
+  color: #4285f4 !important;
+}
+
+.context-menu-item.active {
+  color: #4285f4 !important;
+}
+
+/* --- Colorful Context Menu Icons (Solid Background Button Style from v1.20) --- */
+.context-menu-item[data-action="gem-plus"] .context-menu-icon {
+  background: #ffc107 !important; /* Yellow/Amber */
+  color: black !important;
+  border-color: #ffc107 !important;
+}
+
+.context-menu-item[data-action="add-subfolder"] .context-menu-icon {
+  background: #2d8f47 !important; /* Green */
+  color: #d0d0d0 !important; /* Grey folder icon */
+  border-color: #2d8f47 !important;
+}
+
+.context-menu-item[data-action="sort-submenu"] .context-menu-icon {
+  background: #ab47bc !important; /* Purple */
+  color: white !important;
+  border-color: #ab47bc !important;
+}
+
+/* Notebook row toolbar: same icons as folder context menu */
+.ef-notebook-toolbar-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  pointer-events: none !important;
+}
+
+.ef-notebook-toolbar-icon[data-icon-action="add-subfolder"] .context-menu-icon {
+  background: #2d8f47 !important;
+  color: #d0d0d0 !important;
+  border-color: #2d8f47 !important;
+}
+
+.ef-notebook-toolbar-icon[data-icon-action="sort-submenu"] .context-menu-icon {
+  background: #ab47bc !important;
+  color: white !important;
+  border-color: #ab47bc !important;
+}
+
+.ef-notebook-subf-btn-inline,
+.ef-notebook-sort-btn-inline {
+  flex-shrink: 0 !important;
+}
+
+.context-menu-item[data-action="edit-folder"] .context-menu-icon,
+.context-menu-item[data-action="edit-subfolder"] .context-menu-icon,
+.context-menu-item[data-action="edit-conversation"] .context-menu-icon {
+  background: var(--accent-color, #4285f4) !important; /* Blue */
+  color: white !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+.context-menu-item[data-action="delete-folder"] .context-menu-icon,
+.context-menu-item[data-action="delete-subfolder"] .context-menu-icon,
+.context-menu-item[data-action="delete-conversation"] .context-menu-icon {
+  background: #f44336 !important; /* Red */
+  color: white !important;
+  border-color: #f44336 !important;
+}
+
+.context-menu-item[data-action="pin-conversation"] .context-menu-icon {
+  background: #fbbc04 !important; /* Yellow/Gold */
+  color: white !important;
+  border-color: #fbbc04 !important;
+}
+
+.context-menu-item[data-action="scan-recent"] .context-menu-icon {
+  background: #0288d1 !important;
+  color: white !important;
+  border-color: #0288d1 !important;
+}
+
+.context-menu-item[data-action="purge-deleted"] .context-menu-icon {
+  background: #ab47bc !important;
+  color: white !important;
+  border-color: #ab47bc !important;
+}
+
+.context-menu-item[data-action="prompt-manager"] .context-menu-icon {
+  background: #f57c00 !important;
+  color: white !important;
+  border-color: #f57c00 !important;
+}
+
+.context-menu-item[data-action="toggle-theme"] .context-menu-icon {
+  background: #546e7a !important;
+  color: white !important;
+  border-color: #546e7a !important;
+}
+
+.context-menu-item[data-action="export-folders"] .context-menu-icon,
+.context-menu-item[data-action="import-folders"] .context-menu-icon {
+  background: #2e7d32 !important;
+  color: white !important;
+  border-color: #2e7d32 !important;
+}
+
+.context-menu-item[data-action="create-folder"] .context-menu-icon {
+  background: var(--accent-color, #4285f4) !important;
+  color: white !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+.context-menu-item[data-action="upgrade-pro"] .context-menu-icon {
+  background: #fbbc04 !important; /* Amber */
+  color: white !important;
+  border-color: #fbbc04 !important;
+}
+
+.context-menu-item[data-action="ai-organize"] .context-menu-icon {
+  background: #ab47bc !important; /* Purple */
+  color: white !important;
+  border-color: #ab47bc !important;
+}
+
+.context-menu-item[data-action="ai-settings"] .context-menu-icon {
+  background: #00acc1 !important; /* Cyan */
+  color: white !important;
+  border-color: #00acc1 !important;
+}
+
+.context-menu-item[data-action="intro-tutorial"] .context-menu-icon {
+  background: #009688 !important; /* Teal */
+  color: white !important;
+  border-color: #009688 !important;
+}
+
+.context-menu-item[data-action="about-support"] .context-menu-icon {
+  background: #607d8b !important; /* Blue Grey */
+  color: white !important;
+  border-color: #607d8b !important;
+}
+
+/* Fill vs Stroke rules for the SVGs to ensure crisp renders */
+.context-menu-item[data-action="add-subfolder"] .context-menu-icon svg,
+.context-menu-item[data-action="sort-submenu"] .context-menu-icon svg,
+.context-menu-item[data-action="scan-recent"] .context-menu-icon svg,
+.context-menu-item[data-action="purge-deleted"] .context-menu-icon svg,
+.context-menu-item[data-action="prompt-manager"] .context-menu-icon svg,
+.context-menu-item[data-action="export-folders"] .context-menu-icon svg,
+.context-menu-item[data-action="import-folders"] .context-menu-icon svg,
+.context-menu-item[data-action="intro-tutorial"] .context-menu-icon svg,
+.context-menu-item[data-action="about-support"] .context-menu-icon svg {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+.context-menu-item[data-action="gem-plus"] .context-menu-icon svg,
+.context-menu-item[data-action="create-folder"] .context-menu-icon svg,
+.context-menu-item[data-action="edit-folder"] .context-menu-icon svg,
+.context-menu-item[data-action="edit-subfolder"] .context-menu-icon svg,
+.context-menu-item[data-action="edit-conversation"] .context-menu-icon svg,
+.context-menu-item[data-action="delete-folder"] .context-menu-icon svg,
+.context-menu-item[data-action="delete-subfolder"] .context-menu-icon svg,
+.context-menu-item[data-action="delete-conversation"] .context-menu-icon svg,
+.context-menu-item[data-action="pin-conversation"] .context-menu-icon svg,
+.context-menu-item[data-action="upgrade-pro"] .context-menu-icon svg {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* Light Theme styles - exactly match v1.20 button styling under light mode */
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="gem-plus"] .context-menu-icon {
+  background: #ffc107 !important;
+  color: #202124 !important;
+  border-color: #ffc107 !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="add-subfolder"] .context-menu-icon {
+  background: #2d8f47 !important;
+  color: #d0d0d0 !important;
+  border-color: #2d8f47 !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="sort-submenu"] .context-menu-icon {
+  background: #ab47bc !important;
+  color: white !important;
+  border-color: #ab47bc !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="edit-folder"] .context-menu-icon,
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="edit-subfolder"] .context-menu-icon,
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="edit-conversation"] .context-menu-icon {
+  background: var(--accent-color, #4285f4) !important;
+  color: #fff !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="delete-folder"] .context-menu-icon,
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="delete-subfolder"] .context-menu-icon,
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="delete-conversation"] .context-menu-icon {
+  background: #f44336 !important;
+  color: #fff !important;
+  border-color: #f44336 !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="pin-conversation"] .context-menu-icon {
+  background: #fbbc04 !important;
+  color: white !important;
+  border-color: #fbbc04 !important;
+}
+
+#easy-folders-prompt-list,
+#easy-folders-prompt-body {
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(128, 128, 128, 0.4) transparent !important;
+}
+#easy-folders-prompt-list::-webkit-scrollbar,
+#easy-folders-prompt-body::-webkit-scrollbar {
+  width: 8px !important;
+  display: block !important;
+}
+#easy-folders-prompt-list::-webkit-scrollbar-track,
+#easy-folders-prompt-body::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+#easy-folders-prompt-list::-webkit-scrollbar-thumb,
+#easy-folders-prompt-body::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.4) !important;
+  border-radius: 4px !important;
+}
+#easy-folders-prompt-list::-webkit-scrollbar-thumb:hover,
+#easy-folders-prompt-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.6) !important;
+}
+
+#folders-header-menu-btn {
+  opacity: 0.65 !important;
+  visibility: visible !important;
+}
+
+#folders-header-menu-btn:hover,
+#folders-header-menu-btn.active {
+  opacity: 1 !important;
+  visibility: visible !important;
+  background-color: rgba(128, 128, 128, 0.2) !important;
+}
+/* v1.22.0 Additions for Context Menu */
+.context-menu-item[data-action="remove-conversation"] .context-menu-icon {
+  background: #f1f3f4 !important;
+  color: #202124 !important;
+  border-color: #f1f3f4 !important;
+}
+
+.context-menu-item[data-action="delete-conversation-permanent"] .context-menu-icon {
+  background: #f44336 !important;
+  color: white !important;
+  border-color: #f44336 !important;
+}
+
+.context-menu-item[data-action="edit-gem"] .context-menu-icon {
+  background: var(--accent-color, #4285f4) !important;
+  color: white !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="remove-conversation"] .context-menu-icon {
+  background: #f1f3f4 !important;
+  color: #202124 !important;
+  border-color: #f1f3f4 !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="delete-conversation-permanent"] .context-menu-icon {
+  background: #f44336 !important;
+  color: #fff !important;
+  border-color: #f44336 !important;
+}
+
+.easy-folders-context-menu.easy-folders-light .context-menu-item[data-action="edit-gem"] .context-menu-icon {
+  background: var(--accent-color, #4285f4) !important;
+  color: #fff !important;
+  border-color: var(--accent-color, #4285f4) !important;
+}
+
+/* v1.22.0 Additions for SVG Fills/Strokes */
+.context-menu-item[data-action="remove-conversation"] .context-menu-icon svg,
+.context-menu-item[data-action="delete-conversation-permanent"] .context-menu-icon svg,
+.context-menu-item[data-action="edit-gem"] .context-menu-icon svg {
+  fill: currentColor !important;
+  stroke: none !important;
+}
+
+/* Push text right to make room for plus button */
+recent-chat-list-item gem-nav-list-item a.mat-mdc-list-item,
+[data-test-id="conversation"] a.mat-mdc-list-item {
+    padding-left: 32px !important;
+}
+
+/* Notebook Colors — Theme Aware */
+.easy-folders-light.easy-folders-notebook-conversations .conversation-link,
+.easy-folders-light.easy-folders-notebook-conversations .conversation-link:visited,
+.easy-folders-light.easy-folders-notebook-conversations .conversation-link:hover,
+.easy-folders-light.easy-folders-notebook-conversations .conversation-link:active,
+.easy-folders-light.easy-folders-notebook-conversations .subfolder-name,
+.easy-folders-light.easy-folders-notebook-conversations .subfolder-toggle-btn {
+  color: #202124 !important;
+}
+
+.easy-folders-dark.easy-folders-notebook-conversations .conversation-link,
+.easy-folders-dark.easy-folders-notebook-conversations .conversation-link:visited,
+.easy-folders-dark.easy-folders-notebook-conversations .conversation-link:hover,
+.easy-folders-dark.easy-folders-notebook-conversations .conversation-link:active,
+.easy-folders-dark.easy-folders-notebook-conversations .subfolder-name,
+.easy-folders-dark.easy-folders-notebook-conversations .subfolder-toggle-btn {
+  color: #e3e3e3 !important;
+}
+
+/* Dynamic Folder Type Icons */
+.folder-dynamic-icon-btn {
+  opacity: 1 !important;
+  visibility: visible !important;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  cursor: pointer !important;
+}
+
+.ef-folder-type-icon {
+  width: 22px !important;
+  height: 22px !important;
+  border-radius: 4px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.ef-folder-type-icon.regular {
+  background: #ffffff !important;
+  border: 1px solid #e0e0e0 !important;
+  color: inherit !important;
+}
+
+.easy-folders-dark .ef-folder-type-icon.regular {
+  background: #000000 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.ef-folder-type-icon.gem {
+  background: #ffffff !important;
+  border: 1px solid #e0e0e0 !important;
+  color: inherit !important;
+}
+
+.easy-folders-dark .ef-folder-type-icon.gem {
+  background: #000000 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.ef-folder-type-icon.menu-trigger {
+  background: var(--accent-color, #4285f4) !important;
+  border: 1px solid var(--accent-color, #4285f4) !important;
+  color: #fff !important;
+  display: none !important;
+}
+
+.folder-dynamic-icon-btn:hover .icon-default,
+.folder-dynamic-icon-btn.active .icon-default {
+  display: none !important;
+}
+
+.folder-dynamic-icon-btn:hover .icon-hover,
+.folder-dynamic-icon-btn.active .icon-hover {
+  display: flex !important;
+}
+
+/* Ensure folder actions are visible */
+.folder-item .folder-actions {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+
+/* Notebook-Linked Easy Folder Icon (v2.1.0) */
+.ef-folder-type-icon.notebook {
+  background: #ffffff !important;
+  border: 1px solid #4285f4 !important;
+  color: #1a73e8 !important;
+}
+
+.easy-folders-dark .ef-folder-type-icon.notebook {
+  background: #0b192f !important;
+  border: 1px solid rgba(138, 180, 248, 0.55) !important;
+  color: #8ab4f8 !important;
+}
+
+.ef-folder-type-icon.notebook svg {
+  width: 14px !important;
+  height: 14px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+  pointer-events: none !important;
+}
+
+/* Native Gemini Notebook 3-dot Menu Injection (v2.1.0) */
+.ef-notebook-create-folder-menuitem {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-height: 40px !important;
+  padding: 8px 16px !important;
+  margin-top: 4px !important;
+  border: none !important;
+  border-top: 1px solid rgba(128, 128, 128, 0.28) !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-family: 'Google Sans', Roboto, Arial, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+.ef-notebook-create-folder-menuitem:hover {
+  background: rgba(128, 128, 128, 0.16) !important;
+}
+
+.ef-notebook-create-folder-menuitem .ef-nb-menu-icon {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 20px !important;
+  height: 20px !important;
+  color: #8ab4f8 !important;
+  flex-shrink: 0 !important;
+}
+
+.ef-notebook-create-folder-menuitem .ef-nb-menu-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+.ef-nb-color-swatch:hover {
+  transform: scale(1.12);
+}

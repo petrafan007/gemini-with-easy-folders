@@ -1,4 +1,4 @@
-name: Build Desktop Installers
+name: Build and Release Desktop Installers
 
 on:
   push:
@@ -7,11 +7,31 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
+  test:
+    name: Run Desktop Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
   build:
     name: Build (${{ matrix.os }})
+    needs: test
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -19,13 +39,10 @@ jobs:
         include:
           - os: windows-latest
             platform: win
-            npm_script: dist:win
           - os: macos-latest
             platform: mac
-            npm_script: dist:mac
           - os: ubuntu-latest
             platform: linux
-            npm_script: dist:linux
 
     steps:
       - name: Checkout repository
@@ -40,7 +57,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build installer (no publish in scaffold workflow)
+      - name: Build installer and updater metadata
         run: npx electron-builder --${{ matrix.platform }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -54,6 +71,56 @@ jobs:
             dist/*.dmg
             dist/*.zip
             dist/*.AppImage
-            dist/*.yml
             dist/*.blockmap
+            dist/latest*.yml
           if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref, 'scaffold')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: List release artifacts
+        run: ls -lh release-artifacts/
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          NOTES_FILE="$(mktemp)"
+          sed 's/^          //' <<EOF > "$NOTES_FILE"
+          ## Easy Folders Desktop ${TAG}
+
+          Standalone desktop wrapper for Google Gemini with Easy Folders built in — folders, subfolders, Prompt Manager (\`@codename\`), Notebook-linked folders, AI Organization, and Pro Cloud Sync.
+
+          ### Downloads
+          - **Windows:** \`Easy-Folders-Desktop-*-win-x64.exe\` (NSIS installer)
+          - **macOS:** \`Easy-Folders-Desktop-*-mac-universal.dmg\` (Universal Intel + Apple Silicon; \`.zip\` included for auto-update)
+          - **Linux:** \`Easy-Folders-Desktop-*-linux-x86_64.AppImage\`
+
+          ### Unsigned Build Notice
+          Installers in this beta release are currently **unsigned**. Windows SmartScreen or macOS Gatekeeper may show an unrecognized-app prompt on first launch; see the [README](https://github.com/petrafan007/easyfoldersgemini#installation) for quick bypass steps.
+
+          ### Known Limitations
+          - Passkey-only Google sign-in may fail on unsigned macOS builds (\`electron/electron#24573\`); password + TOTP authenticator sign-in works normally.
+          EOF
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber
+            gh release edit "$TAG" --notes-file "$NOTES_FILE"
+          else
+            gh release create "$TAG" release-artifacts/* \
+              --title "Easy Folders Desktop ${TAG} (Beta)" \
+              --notes-file "$NOTES_FILE"
+          fi
