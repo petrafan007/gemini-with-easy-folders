@@ -92,7 +92,7 @@ class EasyFoldersInjector {
             await webContents.insertCSS(this.stylesCss);
             await webContents.executeJavaScript(this.bundledGeminiScript, false);
         } catch (err) {
-            console.warn('[Easy Folders Desktop] Host injection failed on Gemini:', err && err.message ? err.message : err);
+            console.warn('[Gemini with Easy Folders] Host injection failed on Gemini:', err && err.message ? err.message : err);
         }
     }
 
@@ -104,7 +104,7 @@ class EasyFoldersInjector {
         try {
             await webContents.executeJavaScript(this.bundledPromptLodgeScript, false);
         } catch (err) {
-            console.warn('[Easy Folders Desktop] PromptLodge injection failed:', err && err.message ? err.message : err);
+            console.warn('[Gemini with Easy Folders] PromptLodge injection failed:', err && err.message ? err.message : err);
         }
     }
 

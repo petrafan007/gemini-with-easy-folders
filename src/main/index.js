@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, shell } = require('electron');
 
 const { DesktopStorage } = require('./storage');
 const { EasyFoldersSyncService } = require('./sync-service');
@@ -12,7 +12,9 @@ const { NotebookLookupManager } = require('./notebook-lookup');
 const { exportBackupFile, importBackupFile } = require('./backup');
 const { setupAutoUpdater } = require('./updater');
 const { attachHeartbeatMonitor } = require('./heartbeat');
+const { migrateLegacyUserData } = require('./user-data-migration');
 
+const APP_DISPLAY_NAME = 'Gemini with Easy Folders';
 const GEMINI_URL = 'https://gemini.google.com';
 const SESSION_PARTITION = 'persist:ef-desktop';
 const GEMINI_PRELOAD_PATH = path.join(__dirname, '..', 'preload', 'gemini-preload.js');
@@ -137,7 +139,7 @@ function openAccountWindow() {
         height: 760,
         minWidth: 460,
         minHeight: 560,
-        title: 'Easy Folders Pro Account & Cloud Sync',
+        title: `${APP_DISPLAY_NAME} — Pro Account & Cloud Sync`,
         icon: ICON_PATH,
         backgroundColor: '#0f172a',
         parent: mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined,
@@ -177,7 +179,7 @@ function openPromptLodgeWindow(targetUrl = 'https://www.promptlodge.online') {
         height: 820,
         minWidth: 800,
         minHeight: 580,
-        title: 'PromptLodge — Import Prompts to Easy Folders',
+        title: `PromptLodge — Import Prompts to ${APP_DISPLAY_NAME}`,
         icon: ICON_PATH,
         backgroundColor: '#111827',
         webPreferences: {
@@ -206,11 +208,30 @@ function openPromptLodgeWindow(targetUrl = 'https://www.promptlodge.online') {
     return promptLodgeWindow;
 }
 
+function showAboutDialog() {
+    if (process.platform === 'darwin') {
+        app.showAboutPanel();
+        return;
+    }
+    void dialog.showMessageBox(mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined, {
+        type: 'info',
+        icon: ICON_PATH,
+        title: `About ${APP_DISPLAY_NAME}`,
+        message: `${APP_DISPLAY_NAME} v${app.getVersion()}`,
+        detail: [
+            'Standalone desktop app for Google Gemini with Easy Folders organization, Prompt Manager, Notebooks integration, and Pro Cloud Sync.',
+            '',
+            'Copyright (c) 2026 Joseph "Jay" Cavallaro Jr. / Cavallaro Services LLC',
+            'https://www.easyfolders.online/desktop.html'
+        ].join('\n')
+    });
+}
+
 function createApplicationMenu() {
     const isMac = process.platform === 'darwin';
     const template = [
         ...(isMac ? [{
-            label: app.name,
+            label: APP_DISPLAY_NAME,
             submenu: [
                 { role: 'about' },
                 { type: 'separator' },
@@ -287,8 +308,8 @@ function createApplicationMenu() {
             label: 'Help',
             submenu: [
                 {
-                    label: 'Easy Folders Website',
-                    click: () => openExternalSafely('https://www.easyfolders.online/gemini.html')
+                    label: `${APP_DISPLAY_NAME} Website`,
+                    click: () => openExternalSafely('https://www.easyfolders.online/desktop.html')
                 },
                 {
                     label: 'Browse PromptLodge...',
@@ -300,6 +321,10 @@ function createApplicationMenu() {
                     click: () => {
                         if (updater) void updater.checkManually();
                     }
+                },
+                {
+                    label: `About ${APP_DISPLAY_NAME}`,
+                    click: () => showAboutDialog()
                 }
             ]
         }
@@ -414,7 +439,7 @@ function createMainWindow() {
         ...bounds,
         minWidth: 900,
         minHeight: 620,
-        title: 'Easy Folders Desktop',
+        title: APP_DISPLAY_NAME,
         icon: ICON_PATH,
         backgroundColor: '#131314',
         show: true,
@@ -499,8 +524,21 @@ function createMainWindow() {
         mainWindow = null;
     });
 
+    mainWindow.on('page-title-updated', (event) => {
+        event.preventDefault();
+    });
+
     void mainWindow.loadURL(GEMINI_URL);
     return mainWindow;
+}
+
+try {
+    migrateLegacyUserData({
+        appDataDir: app.getPath('appData'),
+        userDataDir: app.getPath('userData')
+    });
+} catch (err) {
+    console.warn('[Gemini with Easy Folders] Legacy userData migration skipped:', err && err.message ? err.message : err);
 }
 
 const gotSingleInstanceLock = app.requestSingleInstanceLock();
@@ -515,6 +553,14 @@ if (!gotSingleInstanceLock) {
     });
 
     app.whenReady().then(() => {
+        app.setAboutPanelOptions({
+            applicationName: APP_DISPLAY_NAME,
+            applicationVersion: app.getVersion(),
+            copyright: 'Copyright (c) 2026 Joseph "Jay" Cavallaro Jr. / Cavallaro Services LLC',
+            credits: 'Standalone desktop wrapper for Google Gemini with Easy Folders organization, Prompt Manager, Notebooks integration, and Pro Cloud Sync.',
+            website: 'https://www.easyfolders.online/desktop.html',
+            iconPath: ICON_PATH
+        });
         storage = new DesktopStorage();
         storage.ensureLoaded();
         storage.onChanged((changes, areaName) => {

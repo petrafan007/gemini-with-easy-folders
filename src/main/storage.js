@@ -39,7 +39,7 @@ class DesktopStorage {
                 }
             }
         } catch (err) {
-            console.warn('[Easy Folders Desktop] Failed to read storage file, initializing clean store:', err.message);
+            console.warn('[Gemini with Easy Folders] Failed to read storage file, initializing clean store:', err.message);
             parsed = {};
         }
 
@@ -87,7 +87,7 @@ class DesktopStorage {
             try {
                 listener(changes, 'local', meta);
             } catch (err) {
-                console.warn('[Easy Folders Desktop] Storage listener error:', err);
+                console.warn('[Gemini with Easy Folders] Storage listener error:', err);
             }
         }
     }

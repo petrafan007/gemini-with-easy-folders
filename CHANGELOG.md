@@ -1,6 +1,17 @@
 # Changelog
 
-All notable changes to **Easy Folders Desktop** will be documented in this file.
+All notable changes to **Gemini with Easy Folders** (formerly **Easy Folders Desktop**) will be documented in this file.
+
+## [0.2.0] - 2026-12-09 (Beta)
+
+### Changed
+- Renamed application, window titles, About/credits metadata, installer artifacts (`Gemini-with-Easy-Folders-<version>-*`), `electron-builder` configuration, and documentation from **Easy Folders Desktop** to **Gemini with Easy Folders**.
+- Renamed GitHub repository from `petrafan007/easyfoldersgemini` to `petrafan007/gemini-with-easy-folders` and updated `electron-updater` publish configuration (preserving GitHub redirect compatibility for `v0.1.0` clients).
+- Replaced platform icons (`assets/icon.ico`, `assets/icon.icns`, `assets/icon.png`, and `assets/icons/*`) with the new merged Easy Folders + Gemini sparkle icon.
+
+### Added
+- Automatic legacy `userData` migration (`src/main/user-data-migration.js`) preserving existing `v0.1.0` `persist:ef-desktop` Google sessions and `ef-storage.json` data across the rename, with `appId` (`online.easyfolders.desktop`), session partition (`persist:ef-desktop`), and `easyfolders.online` API contracts kept unchanged.
+- Help -> **About Gemini with Easy Folders** menu entry and native About panel metadata.
 
 ## [0.1.0] - 2026-12-09 (Beta)
 

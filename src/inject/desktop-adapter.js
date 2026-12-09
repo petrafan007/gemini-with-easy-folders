@@ -33,7 +33,7 @@ if (efBridge) {
             try {
                 listener(message, { id: 'easy-folders-desktop' }, () => {});
             } catch (err) {
-                console.warn('[Easy Folders Desktop] onMessage listener error:', err);
+                console.warn('[Gemini with Easy Folders] onMessage listener error:', err);
             }
         }
     });
@@ -43,7 +43,7 @@ if (efBridge) {
             try {
                 listener(changes, areaName || 'local');
             } catch (err) {
-                console.warn('[Easy Folders Desktop] storage.onChanged listener error:', err);
+                console.warn('[Gemini with Easy Folders] storage.onChanged listener error:', err);
             }
         }
     });
@@ -56,7 +56,7 @@ const chrome = {
         getManifest() {
             return {
                 version: (efBridge && efBridge.extensionVersion) || '2.1.0',
-                desktopVersion: (efBridge && efBridge.appVersion) || '0.1.0'
+                desktopVersion: (efBridge && efBridge.appVersion) || '0.2.0'
             };
         },
         getURL(relPath) {

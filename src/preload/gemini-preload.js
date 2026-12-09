@@ -18,7 +18,7 @@ contextBridge.exposeInMainWorld('__efDesktopInfo', {
 
 if (isGeminiOrigin()) {
     const bootstrap = ipcRenderer.sendSync('ef:get-bootstrap') || {
-        appVersion: '0.1.0',
+        appVersion: '0.2.0',
         extensionVersion: '2.1.0',
         assets: {}
     };

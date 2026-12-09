@@ -1,14 +1,14 @@
 {
-  "name": "easy-folders-desktop",
-  "version": "0.1.0",
-  "desktopName": "easy-folders-desktop.desktop",
-  "description": "Standalone desktop app wrapping Google Gemini with Easy Folders organization, Prompt Manager, Notebooks integration, and Pro Cloud Sync.",
+  "name": "gemini-with-easy-folders",
+  "version": "0.2.0",
+  "desktopName": "gemini-with-easy-folders.desktop",
+  "description": "Standalone desktop app for Google Gemini with Easy Folders organization, Prompt Manager, Notebooks integration, and Pro Cloud Sync.",
   "author": "Joseph Cavallaro Jr. <petrafan007@gmail.com>",
   "license": "LicenseRef-Proprietary",
   "homepage": "https://www.easyfolders.online",
   "repository": {
     "type": "git",
-    "url": "https://github.com/petrafan007/easyfoldersgemini.git"
+    "url": "https://github.com/petrafan007/gemini-with-easy-folders.git"
   },
   "main": "src/main/index.js",
   "scripts": {
@@ -29,9 +29,9 @@
   },
   "build": {
     "appId": "online.easyfolders.desktop",
-    "productName": "Easy Folders Desktop",
+    "productName": "Gemini with Easy Folders",
     "copyright": "Copyright (c) 2026 Joseph Cavallaro Jr.",
-    "artifactName": "Easy-Folders-Desktop-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Gemini-with-Easy-Folders-${version}-${os}-${arch}.${ext}",
     "directories": {
       "output": "dist",
       "buildResources": "assets"
@@ -45,7 +45,7 @@
       {
         "provider": "github",
         "owner": "petrafan007",
-        "repo": "easyfoldersgemini",
+        "repo": "gemini-with-easy-folders",
         "releaseType": "release"
       }
     ],
@@ -83,7 +83,7 @@
         }
       ],
       "category": "public.app-category.productivity",
-      "icon": "assets/icon.png"
+      "icon": "assets/icon.icns"
     },
     "linux": {
       "target": [
@@ -95,7 +95,7 @@
         }
       ],
       "category": "Utility",
-      "icon": "assets/icon.png",
+      "icon": "assets/icons",
       "syncDesktopName": true
     }
   }

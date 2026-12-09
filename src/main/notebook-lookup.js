@@ -67,7 +67,7 @@ class NotebookLookupManager {
                 width: 960,
                 height: 760,
                 show: false,
-                title: 'Easy Folders — Resolving Notebook Chat',
+                title: 'Gemini with Easy Folders — Resolving Notebook Chat',
                 icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
                 webPreferences: {
                     preload: this.preloadPath,

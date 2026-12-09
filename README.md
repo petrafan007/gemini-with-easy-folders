@@ -1,8 +1,10 @@
-# Easy Folders Desktop
+# Gemini with Easy Folders
+
+*(Formerly **Easy Folders Desktop**)*
 
 A standalone desktop application for **Windows, macOS, and Linux** that wraps [Google Gemini](https://gemini.google.com) in its own dedicated window with **Easy Folders** built in — no Chrome browser or extension installation required.
 
-Download installers from **[GitHub Releases](https://github.com/petrafan007/easyfoldersgemini/releases)** or visit **[www.easyfolders.online](https://www.easyfolders.online/desktop.html)**.
+Download installers from **[GitHub Releases](https://github.com/petrafan007/gemini-with-easy-folders/releases)** or visit **[www.easyfolders.online/desktop.html](https://www.easyfolders.online/desktop.html)**.
 
 ---
 
@@ -23,7 +25,7 @@ Download installers from **[GitHub Releases](https://github.com/petrafan007/easy
 
 ## Relationship to the Chrome Extension
 
-Easy Folders Desktop is built directly from the shipped **Easy Folders for Gemini v2.1.0** extension architecture and connects to the **same `easyfolders.online` Pro account and Cloud Sync backend**:
+Gemini with Easy Folders is built directly from the shipped **Easy Folders for Gemini v2.1.0** extension architecture and connects to the **same `easyfolders.online` Pro account and Cloud Sync backend**:
 
 - **Same Pro Licence:** One Payhip Pro licence key bound to your Easy Folders account unlocks **both** the Chrome extension and the Desktop app.
 - **Cross-Device Sync:** Folders, subfolders, Notebook mappings, prompts, theme preferences, and encrypted AI settings created in the Desktop app sync automatically to the Chrome extension (and vice versa).
@@ -33,28 +35,28 @@ Easy Folders Desktop is built directly from the shipped **Easy Folders for Gemin
 
 ## Installation
 
-Download the installer for your OS from the **[Latest GitHub Release](https://github.com/petrafan007/easyfoldersgemini/releases/latest)**.
+Download the installer for your OS from the **[Latest GitHub Release](https://github.com/petrafan007/gemini-with-easy-folders/releases/latest)**.
 
 > **Code-Signing Status (Beta):** Installers are currently **unsigned** while the beta is validated across platforms. Your OS may display an unrecognized-publisher warning on first run. Follow the OS instructions below to proceed.
 
-### Windows (`Easy-Folders-Desktop-<version>-win-x64.exe`)
+### Windows (`Gemini-with-Easy-Folders-<version>-win-x64.exe`)
 1. Download and double-click the `.exe` NSIS installer.
 2. If **Windows Defender SmartScreen** says *"Windows protected your PC"*:
    - Click **More info**, then click **Run anyway**.
-3. Follow the installer wizard and launch **Easy Folders Desktop** from the Start Menu or Desktop shortcut.
+3. Follow the installer wizard and launch **Gemini with Easy Folders** from the Start Menu or Desktop shortcut.
 
-### macOS (`Easy-Folders-Desktop-<version>-mac-universal.dmg`)
-1. Download the universal `.dmg` (works on both Apple Silicon M-series and Intel Macs) and drag **Easy Folders Desktop** into **Applications**.
+### macOS (`Gemini-with-Easy-Folders-<version>-mac-universal.dmg`)
+1. Download the universal `.dmg` (works on both Apple Silicon M-series and Intel Macs) and drag **Gemini with Easy Folders** into **Applications**.
 2. On first launch, if **macOS Gatekeeper** warns that the app cannot be opened because the developer cannot be verified:
-   - Right-click (or Control-click) **Easy Folders Desktop** in **Applications** and choose **Open**, then confirm **Open** in the dialog; **or**
+   - Right-click (or Control-click) **Gemini with Easy Folders** in **Applications** and choose **Open**, then confirm **Open** in the dialog; **or**
    - Open **System Settings -> Privacy & Security**, scroll down, and click **Open Anyway**.
 
-### Linux (`Easy-Folders-Desktop-<version>-linux-x86_64.AppImage`)
+### Linux (`Gemini-with-Easy-Folders-<version>-linux-x86_64.AppImage`)
 1. Download the `.AppImage` file.
 2. Make it executable and launch it:
    ```bash
-   chmod +x Easy-Folders-Desktop-*-linux-x86_64.AppImage
-   ./Easy-Folders-Desktop-*-linux-x86_64.AppImage
+   chmod +x Gemini-with-Easy-Folders-*-linux-x86_64.AppImage
+   ./Gemini-with-Easy-Folders-*-linux-x86_64.AppImage
    ```
    *(On Debian/Ubuntu 24.04+ systems with strict AppArmor user-namespace rules, if AppImage sandboxing fails to start, install `libfuse2t64` or run with `--appimage-extract`.)*
 
@@ -63,13 +65,13 @@ Download the installer for your OS from the **[Latest GitHub Release](https://gi
 ## Known Limitations
 
 - **Passkey-only Google sign-in on macOS:** WebAuthn / passkey sign-in may fail in unsigned third-party Electron apps on macOS (`electron/electron#24573`). Signing in with your Google **password + TOTP authenticator app (2FA)** works normally and is recommended.
-- **No Google credential access:** Sign-in happens directly on Google's own pages inside the window; Easy Folders Desktop never sees or stores your Google password.
+- **No Google credential access:** Sign-in happens directly on Google's own pages inside the window; Gemini with Easy Folders never sees or stores your Google password.
 
 ---
 
 ## Maintenance & Updates
 
-Google occasionally changes `accounts.google.com` sign-in checks or `gemini.google.com` DOM structure. Keeping **Easy Folders Desktop** updated ensures you receive compatibility fixes quickly:
+Google occasionally changes `accounts.google.com` sign-in checks or `gemini.google.com` DOM structure. Keeping **Gemini with Easy Folders** updated ensures you receive compatibility fixes quickly:
 
 - The app uses Electron's honest default User-Agent (never spoofing Chrome) and reports a strictly non-PII coarse launch/sign-in status heartbeat (`version`, `os`, `signed_in` / `signed_out` / `sign_in_failed` error class — never credentials, cookies, or page content) so sign-in breakage spikes can be spotted and patched rapidly.
 - Updates are delivered automatically via GitHub Releases (`Help -> Check for Updates...` or automatic check on startup).

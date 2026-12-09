@@ -19,7 +19,7 @@ function setupAutoUpdater(getMainWindow) {
             void dialog.showMessageBox(win || undefined, {
                 type: 'info',
                 title: 'Update Available',
-                message: `Easy Folders Desktop v${info.version} is downloading in the background.`,
+                message: `Gemini with Easy Folders v${info.version} is downloading in the background.`,
                 detail: 'You will be prompted to restart once the download finishes.'
             });
         }
@@ -38,7 +38,7 @@ function setupAutoUpdater(getMainWindow) {
     });
 
     autoUpdater.on('error', (err) => {
-        console.warn('[Easy Folders Desktop] Auto-updater error:', err && err.message ? err.message : err);
+        console.warn('[Gemini with Easy Folders] Auto-updater error:', err && err.message ? err.message : err);
         if (manualCheck) {
             manualCheck = false;
             const win = getMainWindow();
@@ -59,7 +59,7 @@ function setupAutoUpdater(getMainWindow) {
             defaultId: 0,
             cancelId: 1,
             title: 'Update Ready',
-            message: `Easy Folders Desktop v${info.version} is ready to install.`,
+            message: `Gemini with Easy Folders v${info.version} is ready to install.`,
             detail: 'Restart the app to apply the update. Your Gemini session and folders are preserved.'
         });
         if (res.response === 0) {

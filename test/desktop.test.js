@@ -16,7 +16,7 @@ Module._load = function (request, parent, isMain) {
         return {
             app: {
                 getPath: () => tmpRoot,
-                getVersion: () => '0.1.0',
+                getVersion: () => '0.2.0',
                 isPackaged: false
             },
             dialog: {
@@ -32,6 +32,7 @@ const { DesktopStorage } = require('../src/main/storage');
 const { EasyFoldersSyncService, mergeSyncDocuments } = require('../src/main/sync-service');
 const { decodeExportPayload } = require('../src/main/backup');
 const { normalizeOs, classifyErrorClassFromSignals, sendDesktopHeartbeat } = require('../src/main/heartbeat');
+const { migrateLegacyUserData } = require('../src/main/user-data-migration');
 
 test('DesktopStorage atomic get/set/remove, defaults, session items, and onChanged', () => {
     const filePath = path.join(tmpRoot, 'store-1.json');
@@ -280,7 +281,7 @@ test('heartbeat classification and non-PII payload contract', async () => {
 
     let capturedBody = null;
     const res = await sendDesktopHeartbeat({
-        appVersion: '0.1.0',
+        appVersion: '0.2.0',
         authState: 'sign_in_failed',
         errorClass: 'disallowed_useragent',
         url: 'https://example.test/api/sync/desktop/heartbeat',
@@ -293,4 +294,49 @@ test('heartbeat classification and non-PII payload contract', async () => {
     assert.deepEqual(Object.keys(capturedBody).sort(), ['authState', 'errorClass', 'os', 'version']);
     assert.equal(capturedBody.authState, 'sign_in_failed');
     assert.equal(capturedBody.errorClass, 'disallowed_useragent');
+});
+
+test('migrateLegacyUserData preserves persist:ef-desktop and ef-storage.json without copying Singleton locks', () => {
+    const appDataDir = fs.mkdtempSync(path.join(tmpRoot, 'appdata-'));
+    const legacyDir = path.join(appDataDir, 'easy-folders-desktop');
+    const targetDir = path.join(appDataDir, 'gemini-with-easy-folders');
+
+    fs.mkdirSync(path.join(legacyDir, 'Partitions', 'ef-desktop'), { recursive: true });
+    fs.writeFileSync(path.join(legacyDir, 'ef-storage.json'), JSON.stringify({ folders: [{ id: 'f-legacy', name: 'Migrated' }] }));
+    fs.writeFileSync(path.join(legacyDir, 'Partitions', 'ef-desktop', 'Cookies'), 'cookie-data');
+    fs.symlinkSync('host-1234', path.join(legacyDir, 'SingletonLock'));
+
+    const first = migrateLegacyUserData({ appDataDir, userDataDir: targetDir });
+    assert.equal(first.migrated, true);
+    assert.equal(fs.existsSync(path.join(targetDir, 'ef-storage.json')), true);
+    assert.equal(fs.readFileSync(path.join(targetDir, 'Partitions', 'ef-desktop', 'Cookies'), 'utf8'), 'cookie-data');
+    assert.equal(fs.existsSync(path.join(targetDir, 'SingletonLock')), false);
+
+    // Second run must be a safe no-op
+    fs.writeFileSync(path.join(targetDir, 'ef-storage.json'), JSON.stringify({ folders: [{ id: 'f-new', name: 'Keep' }] }));
+    const second = migrateLegacyUserData({ appDataDir, userDataDir: targetDir });
+    assert.equal(second.migrated, false);
+    assert.equal(second.reason, 'target-has-data');
+    assert.match(fs.readFileSync(path.join(targetDir, 'ef-storage.json'), 'utf8'), /f-new/);
+});
+
+test('rename preserves appId, persist:ef-desktop partition, backend URLs, and platform icons', () => {
+    const rootDir = path.resolve(__dirname, '..');
+    const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+    assert.equal(pkg.name, 'gemini-with-easy-folders');
+    assert.equal(pkg.version, '0.2.0');
+    assert.equal(pkg.build.appId, 'online.easyfolders.desktop');
+    assert.equal(pkg.build.productName, 'Gemini with Easy Folders');
+    assert.equal(pkg.build.artifactName, 'Gemini-with-Easy-Folders-${version}-${os}-${arch}.${ext}');
+    assert.equal(pkg.build.publish[0].owner, 'petrafan007');
+    assert.equal(pkg.build.publish[0].repo, 'gemini-with-easy-folders');
+
+    for (const rel of ['assets/icon.ico', 'assets/icon.icns', 'assets/icon.png', 'assets/icons/512x512.png', 'assets/icons/icon128.png']) {
+        assert.equal(fs.existsSync(path.join(rootDir, rel)), true, `missing ${rel}`);
+    }
+
+    const mainSrc = fs.readFileSync(path.join(rootDir, 'src/main/index.js'), 'utf8');
+    assert.match(mainSrc, /const SESSION_PARTITION = 'persist:ef-desktop'/);
+    const syncSrc = fs.readFileSync(path.join(rootDir, 'src/main/sync-service.js'), 'utf8');
+    assert.match(syncSrc, /https:\/\/www\.easyfolders\.online\/api\/sync/);
 });

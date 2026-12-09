@@ -486,7 +486,7 @@ async function classifyBatchWithRetry(provider, model, apiKey, batch, categories
             await new Promise((r) => setTimeout(r, delay));
             return classifyBatchWithRetry(provider, model, apiKey, batch, categories, systemPrompt, attempt + 1);
         }
-        console.warn('[Easy Folders Desktop] AI API failed, using local fallback classifier:', errMsg);
+        console.warn('[Gemini with Easy Folders] AI API failed, using local fallback classifier:', errMsg);
         return fallbackClassify(batch, categories);
     }
 }
@@ -965,7 +965,7 @@ class EasyFoldersSyncService {
             email: message.email,
             password: message.password,
             deviceId,
-            deviceLabel: message.deviceLabel || `Easy Folders Desktop (${process.platform})`
+            deviceLabel: message.deviceLabel || `Gemini with Easy Folders (${process.platform})`
         };
         if (message.totpCode) body.totpCode = message.totpCode;
         if (message.backupCode) body.backupCode = message.backupCode;
@@ -1062,7 +1062,7 @@ class EasyFoldersSyncService {
                 ok: true,
                 user,
                 syncResult,
-                message: 'Connected to Easy Folders Desktop! Cloud Sync is active.',
+                message: 'Connected to Gemini with Easy Folders! Cloud Sync is active.',
                 authState: this.computeAuthState()
             };
         }
@@ -1073,7 +1073,7 @@ class EasyFoldersSyncService {
             user,
             needsLicenseBind: true,
             legacyKey: authState.legacyKey || '',
-            message: 'Signed in to Easy Folders Desktop! Bind your Pro license key to activate Cloud Sync.',
+            message: 'Signed in to Gemini with Easy Folders! Bind your Pro license key to activate Cloud Sync.',
             authState
         };
     }
