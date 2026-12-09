@@ -1,0 +1,101 @@
+{
+  "name": "easy-folders-desktop",
+  "version": "0.0.1",
+  "desktopName": "easy-folders-desktop.desktop",
+  "description": "Standalone desktop app wrapping Google Gemini with Easy Folders organization, Prompt Manager, Notebooks integration, and Pro Cloud Sync.",
+  "author": "Joseph Cavallaro Jr. <petrafan007@gmail.com>",
+  "license": "LicenseRef-Proprietary",
+  "homepage": "https://www.easyfolders.online",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/petrafan007/easyfoldersgemini.git"
+  },
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg zip"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.6.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "online.easyfolders.desktop",
+    "productName": "Easy Folders Desktop",
+    "copyright": "Copyright (c) 2026 Joseph Cavallaro Jr.",
+    "artifactName": "Easy-Folders-Desktop-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "package.json",
+      "src/**/*",
+      "assets/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "petrafan007",
+        "repo": "easyfoldersgemini",
+        "releaseType": "release"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility",
+      "icon": "assets/icon.png",
+      "syncDesktopName": true
+    }
+  }
+}
